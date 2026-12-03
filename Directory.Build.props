@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>eStore.$(MSBuildProjectName)</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Authors>Musab Albirair</Authors>
+    <AuthorEmail>musabalbirair@gmail.com</AuthorEmail>
+    <RepositoryUrl>https://github.com/Albirair/eStore</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Albirair/eStore</PackageProjectUrl>
+    <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>

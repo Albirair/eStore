@@ -1,0 +1,6 @@
+@CartCheckoutService_HostAddress = http://localhost:5121
+
+GET {{CartCheckoutService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

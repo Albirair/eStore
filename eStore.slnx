@@ -1,0 +1,15 @@
+<Solution>
+  <Project Path="AnalyticsMonitoringService/AnalyticsMonitoringService.csproj" />
+  <Project Path="AppHost/AppHost.csproj" />
+  <Project Path="CartCheckoutService/CartCheckoutService.csproj" />
+  <Project Path="CatalogService/CatalogService.csproj" />
+  <Project Path="Contracts/Contracts.csproj" />
+  <Project Path="InventoryService/InventoryService.csproj" />
+  <Project Path="OrderService/OrderService.csproj" />
+  <Project Path="PaymentService/PaymentService.csproj" />
+  <Project Path="PricingPromotionsService/PricingPromotionsService.csproj" />
+  <Project Path="ServiceDefaults/ServiceDefaults.csproj" />
+  <Project Path="Storefront.Tests/Storefront.Tests.csproj" />
+  <Project Path="Storefront/Storefront.csproj" />
+  <Project Path="UserService/UserService.csproj" />
+</Solution>

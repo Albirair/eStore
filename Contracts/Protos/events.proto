@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package estore.events.v1;
+option csharp_namespace = "eStore.Contracts.Events";
+
+message IntegrationEvent {
+  string event_id = 1;
+  string event_type = 2;
+  string occurred_utc = 3;
+  string aggregate_id = 4;
+  bytes payload = 5;
+}
+
+message OrderPlaced {
+  string order_id = 1;
+  string customer_id = 2;
+  string currency = 3;
+  int64 total_minor_units = 4;
+}
+
+message InventoryReserved {
+  string order_id = 1;
+  string product_id = 2;
+  int32 quantity = 3;
+}
+
+message PaymentAuthorized {
+  string payment_id = 1;
+  string order_id = 2;
+  int64 amount_minor_units = 3;
+  string currency = 4;
+}
