@@ -4,7 +4,7 @@
     <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>eStore.$(MSBuildProjectName)</RootNamespace>
+    <RootNamespace>$(SolutionName).$(MSBuildProjectName)</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Authors>Musab Albirair</Authors>
     <AuthorEmail>musabalbirair@gmail.com</AuthorEmail>

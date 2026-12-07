@@ -11,7 +11,6 @@ var catalogDb = sqlServer.AddDatabase("catalog", "Catalog");
 var cartDb = sqlServer.AddDatabase("cart", "CartCheckout");
 var paymentDb = sqlServer.AddDatabase("payment", "Payments");
 var orderDb = sqlServer.AddDatabase("orders", "Orders");
-var inventoryDb = sqlServer.AddDatabase("inventory", "Inventory");
 var pricingDb = sqlServer.AddDatabase("pricing", "Pricing");
 var analyticsDb = sqlServer.AddDatabase("analytics", "Analytics");
 
@@ -19,7 +18,7 @@ var cache = builder.AddRedis("cache");
 var kafka = builder.AddKafka("kafka");
 var kafkaTopics = builder.AddContainer("kafka-topic-setup", "confluentinc/confluent-local", "8.4.0")
     .WithEntrypoint("bash")
-    .WithArgs("-c", "until kafka-topics --bootstrap-server kafka:9092 --list >/dev/null 2>&1; do sleep 2; done; for topic in user-events catalog-events cart-events payment-events order-events inventory-events pricing-events analytics-events; do kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic \"$topic\" || exit 1; done; tail -f /dev/null")
+    .WithArgs("-c", "until kafka-topics --bootstrap-server kafka:9092 --list >/dev/null 2>&1; do sleep 2; done; for topic in user-events catalog-events cart-events payment-events order-events pricing-events analytics-events; do kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic \"$topic\" || exit 1; done; tail -f /dev/null")
     .WithReference(kafka)
     .WaitFor(kafka);
 
@@ -40,8 +39,6 @@ var paymentService = builder.AddDotnetProject("payment-service", "..\\PaymentSer
     .WithReference(paymentDb).WaitFor(paymentDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics);
 var orderService = builder.AddDotnetProject("order-service", "..\\OrderService\\OrderService.csproj")
     .WithReference(orderDb).WaitFor(orderDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics);
-var inventoryService = builder.AddDotnetProject("inventory-service", "..\\InventoryService\\InventoryService.csproj")
-    .WithReference(inventoryDb).WaitFor(inventoryDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics);
 var pricingService = builder.AddDotnetProject("pricing-promotions-service", "..\\PricingPromotionsService\\PricingPromotionsService.csproj")
     .WithReference(pricingDb).WaitFor(pricingDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics);
 var analyticsService = builder.AddDotnetProject("analytics-monitoring-service", "..\\AnalyticsMonitoringService\\AnalyticsMonitoringService.csproj")

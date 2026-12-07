@@ -4,7 +4,6 @@
   <Project Path="CartCheckoutService/CartCheckoutService.csproj" />
   <Project Path="CatalogService/CatalogService.csproj" />
   <Project Path="Contracts/Contracts.csproj" />
-  <Project Path="InventoryService/InventoryService.csproj" />
   <Project Path="OrderService/OrderService.csproj" />
   <Project Path="PaymentService/PaymentService.csproj" />
   <Project Path="PricingPromotionsService/PricingPromotionsService.csproj" />

@@ -1,6 +1,5 @@
 @CatalogService_HostAddress = http://localhost:5059
 
-GET {{CatalogService_HostAddress}}/weatherforecast/
+### Get catalog items including stock information
+GET {{CatalogService_HostAddress}}/api/catalog
 Accept: application/json
-
-###
