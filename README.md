@@ -2,6 +2,13 @@
 
 eStore is a .NET 10 / C# 14 ecommerce microservices starter solution. `eStore.slnx` contains an Aspire AppHost, shared service defaults, a Blazor storefront/API gateway, seven service projects, shared Protobuf contracts, and focused validation tests.
 
+![home top](Assets/Home-top.png)
+![home bottom](Assets/Home-bottom.png)
+![item page (Expedition Backpack)](Assets/Item.png)
+![cart](Assets/Cart.png)
+![checkout page (shipping address)](Assets/Checkout.png)
+![orders list](Assets/Orders.png)
+
 ## Architecture
 
 - **Storefront** is a Blazor Web App with ASP.NET Core Identity cookie authentication. Registration and sign-in use email addresses; new accounts must confirm email before they can sign in. The gateway uses YARP, Aspire service discovery, and configurable rate limiting.
