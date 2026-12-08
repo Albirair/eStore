@@ -1,10 +1,5 @@
 ﻿@page "/orders"
-@attribute [Authorize]
-@inject AuthenticationStateProvider AuthenticationStateProvider
-@inject IOrderStoreClient OrderClient
-
 <PageTitle>Your orders | eStore</PageTitle>
-
 <h1>Your orders</h1>
 @if (isLoading)
 {
@@ -44,34 +39,4 @@ else
             </article>
         }
     </div>
-}
-
-@code {
-    private StorefrontOrder[] orders = [];
-    private bool isLoading = true;
-    private string? errorMessage;
-
-    protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-            var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-            string? buyerId = StorefrontUser.GetBuyerId(authenticationState.User);
-            if (string.IsNullOrWhiteSpace(buyerId))
-            {
-                errorMessage = "Sign in to view your orders.";
-                return;
-            }
-
-            orders = await OrderClient.GetOrdersAsync(buyerId, CancellationToken.None);
-        }
-        catch (HttpRequestException)
-        {
-            errorMessage = "We couldn't load your orders. Please try again.";
-        }
-        finally
-        {
-            isLoading = false;
-        }
-    }
 }
