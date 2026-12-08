@@ -2,9 +2,10 @@ using Microsoft.Extensions.Hosting;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var sqlServer = builder.AddSqlServer("sqlserver")
+var sqlServer = builder.AddSqlServer("sqlserver", port: 2071)
     .WithImageTag("2025-CU9-GDR1-ubuntu-24.04")
-    .WithDataVolume();
+    .WithDataVolume("eStore-SQL-Server")
+    .WithLifetime(ContainerLifetime.Persistent);
 var identityDb = sqlServer.AddDatabase("identity", "Identity");
 var userDb = sqlServer.AddDatabase("users", "Users");
 var catalogDb = sqlServer.AddDatabase("catalog", "Catalog");
@@ -15,7 +16,9 @@ var pricingDb = sqlServer.AddDatabase("pricing", "Pricing");
 var analyticsDb = sqlServer.AddDatabase("analytics", "Analytics");
 
 var cache = builder.AddRedis("cache");
-var kafka = builder.AddKafka("kafka");
+var kafka = builder.AddKafka("kafka", 6120)
+    .WithDataVolume("eStore-Kafka")
+    .WithLifetime(ContainerLifetime.Persistent);
 var kafkaTopics = builder.AddContainer("kafka-topic-setup", "confluentinc/confluent-local", "8.4.0")
     .WithEntrypoint("bash")
     .WithArgs("-c", "until kafka-topics --bootstrap-server kafka:9092 --list >/dev/null 2>&1; do sleep 2; done; for topic in user-events catalog-events cart-events payment-events order-events pricing-events analytics-events; do kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic \"$topic\" || exit 1; done; tail -f /dev/null")
