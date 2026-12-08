@@ -16,6 +16,7 @@ internal sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> option
         {
             entity.ToTable("Items");
             entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedNever();
             entity.Property(item => item.Name).HasMaxLength(200).IsRequired();
             entity.Property(item => item.Description).HasMaxLength(2000).IsRequired();
             entity.Property(item => item.Price).HasPrecision(18, 2);
