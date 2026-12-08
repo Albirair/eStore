@@ -95,6 +95,55 @@ namespace OrderService.Data.Migrations
 
             modelBuilder.Entity("eStore.OrderService.Data.Models.OrderRecord", b =>
                 {
+                    b.OwnsOne("eStore.OrderService.Data.Models.OrderAddressRecord", "Address", b1 =>
+                        {
+                            b1.Property<Guid>("OrderRecordId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Address")
+                                .IsRequired()
+                                .HasMaxLength(300)
+                                .HasColumnType("nvarchar(300)")
+                                .HasColumnName("ShippingAddress");
+
+                            b1.Property<string>("City")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("ShippingCity");
+
+                            b1.Property<string>("Country")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("ShippingCountry");
+
+                            b1.Property<string>("State")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("ShippingState");
+
+                            b1.Property<string>("ZipCode")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("nvarchar(20)")
+                                .HasColumnName("ShippingZipCode");
+
+                            b1.HasKey("OrderRecordId");
+
+                            b1.ToTable("Orders");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderRecordId");
+                        });
+
+                    b.Navigation("Address")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("eStore.OrderService.Data.Models.OrderRecord", b =>
+                {
                     b.Navigation("Items");
                 });
 #pragma warning restore 612, 618

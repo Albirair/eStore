@@ -1,23 +1,59 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager NavigationManager
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<header class="store-header">
+    <a class="store-brand" href="/">eStore</a>
+    <nav class="store-header-actions" aria-label="Account and shopping">
+        <AuthorizeView>
+            <Authorized>
+                <a href="/orders">Orders</a>
+                <span class="profile-name">@context.User.Identity?.Name</span>
+                <form action="Account/Logout" method="post">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                    <button type="submit" class="header-link">Log out</button>
+                </form>
+            </Authorized>
+            <NotAuthorized>
+                <a href="Account/Login">Log in</a>
+                <a href="Account/Register">Create account</a>
+            </NotAuthorized>
+        </AuthorizeView>
+        <a class="cart-link" href="/cart" aria-label="View cart">Cart</a>
+    </nav>
+</header>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+<main class="store-content">
+    @Body
+</main>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
+    An error has occurred.
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    private string? currentUrl;
+
+    protected override void OnInitialized()
+    {
+        UpdateCurrentUrl(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        UpdateCurrentUrl(e.Location);
+        StateHasChanged();
+    }
+
+    private void UpdateCurrentUrl(string uri) =>
+        currentUrl = NavigationManager.ToBaseRelativePath(uri);
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}

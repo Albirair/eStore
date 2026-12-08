@@ -1,0 +1,106 @@
+﻿@page "/item/{Id:int}"
+@inject ICatalogStoreClient CatalogClient
+@inject ICartStoreClient CartClient
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager NavigationManager
+@if (isLoading)
+{
+    <p role="status">Loading product…</p>
+}
+else if (errorMessage is not null)
+{
+    <p class="alert alert-danger" role="alert">@errorMessage</p>
+}
+else if (item is null)
+{
+    <PageTitle>Product not found | eStore</PageTitle>
+    <h1>Product not found</h1>
+    <a href="/">Return to the catalog</a>
+}
+else
+{
+    <PageTitle>@item.Name | eStore</PageTitle>
+    <a class="back-link" href="/">← Back to shop</a>
+    <article class="item-details">
+        <img src="@item.PictureUrl" alt="@item.Name" />
+        <div>
+            <p class="product-category">@item.Brand · @item.Type</p>
+            <h1>@item.Name</h1>
+            <p class="item-description">@item.Description</p>
+            <p class="item-price">$@item.Price.ToString("0.00")</p>
+            <AuthorizeView>
+                <Authorized>
+                    <button class="btn btn-primary btn-lg" type="button" disabled="@isAdding" @onclick="AddToCart">
+                        @(isAdding ? "Adding…" : "Add to cart")
+                    </button>
+                </Authorized>
+                <NotAuthorized>
+                    <button class="btn btn-primary btn-lg" type="button" @onclick="LogInToPurchase">
+                        Log in to purchase
+                    </button>
+                </NotAuthorized>
+            </AuthorizeView>
+            @if (actionError is not null)
+            {
+                <p class="text-danger mt-3" role="alert">@actionError</p>
+            }
+        </div>
+    </article>
+}
+@code
+{
+    [Parameter]
+    public int Id { get; set; }
+    private CatalogItem? item;
+    private bool isLoading = true;
+    private bool isAdding;
+    private string? errorMessage;
+    private string? actionError;
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            item = (await CatalogClient.GetItemsAsync(CancellationToken.None))
+                .SingleOrDefault(product => product.Id == Id);
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "The catalog is temporarily unavailable. Please try again later.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+    private async Task AddToCart()
+    {
+        isAdding = true;
+        actionError = null;
+        try
+        {
+            var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            string? buyerId = StorefrontUser.GetBuyerId(authenticationState.User);
+            if (string.IsNullOrWhiteSpace(buyerId) || item is null)
+            {
+                LogInToPurchase();
+                return;
+            }
+            await CartClient.AddItemAsync(buyerId, item.Id, 1, CancellationToken.None);
+            NavigationManager.NavigateTo("/cart");
+        }
+        catch (HttpRequestException)
+        {
+            actionError = "We couldn't add this product to your cart. Please try again.";
+        }
+        finally
+        {
+            isAdding = false;
+        }
+    }
+    private void LogInToPurchase() =>
+            NavigationManager.NavigateTo(
+                $"/Account/Login?returnUrl={Uri.EscapeDataString(NavigationManager.Uri)}",
+                forceLoad: true);
+}

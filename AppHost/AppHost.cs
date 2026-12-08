@@ -36,12 +36,15 @@ var userService = builder.AddDotnetProject("user-service", "..\\UserService\\Use
     .WithReference(userDb).WaitFor(userDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics);
 var catalogService = builder.AddDotnetProject("catalog-service", "..\\CatalogService\\CatalogService.csproj")
     .WithReference(catalogDb).WaitFor(catalogDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics);
+var orderService = builder.AddDotnetProject("order-service", "..\\OrderService\\OrderService.csproj")
+    .WithReference(orderDb).WaitFor(orderDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics)
+    .WithReference(catalogService).WaitFor(catalogService);
 var cartCheckoutService = builder.AddDotnetProject("cart-checkout-service", "..\\CartCheckoutService\\CartCheckoutService.csproj")
-    .WithReference(cartDb).WaitFor(cartDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics);
+    .WithReference(cartDb).WaitFor(cartDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics)
+    .WithReference(catalogService).WaitFor(catalogService)
+    .WithReference(orderService).WaitFor(orderService);
 var paymentService = builder.AddDotnetProject("payment-service", "..\\PaymentService\\PaymentService.csproj")
     .WithReference(paymentDb).WaitFor(paymentDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics);
-var orderService = builder.AddDotnetProject("order-service", "..\\OrderService\\OrderService.csproj")
-    .WithReference(orderDb).WaitFor(orderDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics);
 var pricingService = builder.AddDotnetProject("pricing-promotions-service", "..\\PricingPromotionsService\\PricingPromotionsService.csproj")
     .WithReference(pricingDb).WaitFor(pricingDb).WithReference(cache).WithReference(kafka).WaitFor(kafkaTopics);
 var analyticsService = builder.AddDotnetProject("analytics-monitoring-service", "..\\AnalyticsMonitoringService\\AnalyticsMonitoringService.csproj")

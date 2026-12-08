@@ -10,6 +10,7 @@ using Storefront.Components;
 using Storefront.Components.Account;
 using Storefront.Data;
 using Storefront.Email;
+using Storefront.Services;
 using Yarp.ReverseProxy.Transforms;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -70,6 +71,12 @@ builder.Services.AddOptions<EmailOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 builder.Services.AddTransient<IEmailSender<ApplicationUser>, SmtpIdentityEmailSender>();
+builder.Services.AddHttpClient<ICatalogStoreClient, CatalogStoreClient>(client =>
+    client.BaseAddress = new Uri("https+http://catalog-service/"));
+builder.Services.AddHttpClient<ICartStoreClient, CartStoreClient>(client =>
+    client.BaseAddress = new Uri("https+http://cart-checkout-service/"));
+builder.Services.AddHttpClient<IOrderStoreClient, OrderStoreClient>(client =>
+    client.BaseAddress = new Uri("https+http://order-service/"));
 builder.Services.AddOptions<GatewayRateLimitOptions>()
     .Bind(builder.Configuration.GetSection(GatewayRateLimitOptions.SectionName))
     .ValidateDataAnnotations()
@@ -94,7 +101,7 @@ builder.Services.AddReverseProxy()
     .AddServiceDiscoveryDestinationResolver()
     .AddTransforms(transformBuilder =>
     {
-        if (transformBuilder.Route.RouteId != "order-api")
+        if (transformBuilder.Route.RouteId is not ("order-api" or "cart-api" or "checkout-api"))
         {
             return;
         }

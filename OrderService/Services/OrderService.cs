@@ -27,6 +27,14 @@ internal sealed class OrderManagementService(
             BuyerId = buyerId,
             Status = OrderStatus.Submitted,
             CreatedAt = DateTimeOffset.UtcNow,
+            Address = new OrderAddressRecord
+            {
+                Address = request.Address.Address,
+                City = request.Address.City,
+                State = request.Address.State,
+                ZipCode = request.Address.ZipCode,
+                Country = request.Address.Country
+            },
             Items = request.Items
                 .Select(item =>
                 {
@@ -116,5 +124,11 @@ internal sealed class OrderManagementService(
                     item.UnitPrice,
                     item.Quantity,
                     item.UnitPrice * item.Quantity))
-                .ToArray());
+                .ToArray(),
+            new OrderAddressResponse(
+                order.Address.Address,
+                order.Address.City,
+                order.Address.State,
+                order.Address.ZipCode,
+                order.Address.Country));
 }

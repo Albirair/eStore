@@ -1,0 +1,147 @@
+﻿@page "/cart"
+@attribute [Authorize]
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ICartStoreClient CartClient
+
+<PageTitle>Your cart | eStore</PageTitle>
+
+<h1>Your cart</h1>
+@if (isLoading)
+{
+    <p role="status">Loading your cart…</p>
+}
+else if (errorMessage is not null)
+{
+    <p class="alert alert-danger" role="alert">@errorMessage</p>
+}
+else if (cart is null || cart.Items.Count == 0)
+{
+    <div class="empty-state">
+        <h2>Your cart is empty</h2>
+        <p>Find something for your next adventure.</p>
+        <a class="btn btn-primary" href="/">Continue shopping</a>
+    </div>
+}
+else
+{
+    <div class="cart-layout">
+        <section class="cart-items" aria-label="Items in your cart">
+            @foreach (CartItem item in cart.Items)
+            {
+                <article class="cart-item">
+                    <img src="@item.PictureUrl" alt="@item.Name" />
+                    <div class="cart-item-details">
+                        <h2>@item.Name</h2>
+                        <p>$@item.UnitPrice.ToString("0.00") each</p>
+                        <label for="@($"quantity-{item.CatalogItemId}")">Quantity</label>
+                        <input id="@($"quantity-{item.CatalogItemId}")"
+                               class="form-control quantity-input"
+                               type="number" min="1" value="@item.Quantity"
+                               @onchange="args => UpdateQuantity(item, args)" />
+                    </div>
+                    <strong class="cart-line-total">$@item.LineTotal.ToString("0.00")</strong>
+                    <button class="btn btn-link text-danger" type="button"
+                            @onclick="() => RemoveItem(item.CatalogItemId)">
+                        Remove
+                    </button>
+                </article>
+            }
+        </section>
+
+        <aside class="cart-summary">
+            <h2>Order summary</h2>
+            <div class="summary-row">
+                <span>Items</span>
+                <span>@cart.TotalItems</span>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <span>$@cart.TotalPrice.ToString("0.00")</span>
+            </div>
+            <a class="btn btn-primary btn-lg w-100" href="/checkout">Proceed to checkout</a>
+        </aside>
+    </div>
+}
+
+@code {
+    private CartSnapshot? cart;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync() => await LoadCartAsync();
+
+    private async Task LoadCartAsync()
+    {
+        try
+        {
+            var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            string? buyerId = StorefrontUser.GetBuyerId(authenticationState.User);
+            if (string.IsNullOrWhiteSpace(buyerId))
+            {
+                errorMessage = "Sign in to view your cart.";
+                return;
+            }
+
+            cart = await CartClient.GetAsync(buyerId, CancellationToken.None);
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "We couldn't load your cart. Please try again.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task UpdateQuantity(CartItem item, ChangeEventArgs args)
+    {
+        if (!int.TryParse(args.Value?.ToString(), out int quantity) || quantity <= 0)
+        {
+            errorMessage = "Quantity must be a positive number.";
+            return;
+        }
+
+        errorMessage = null;
+        try
+        {
+            string? buyerId = await GetBuyerIdAsync();
+            if (buyerId is not null)
+            {
+                cart = await CartClient.UpdateItemAsync(
+                    buyerId,
+                    item.CatalogItemId,
+                    quantity,
+                    CancellationToken.None);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "We couldn't update that quantity. Please try again.";
+        }
+    }
+
+    private async Task RemoveItem(int catalogItemId)
+    {
+        errorMessage = null;
+        try
+        {
+            string? buyerId = await GetBuyerIdAsync();
+            if (buyerId is not null)
+            {
+                await CartClient.RemoveItemAsync(buyerId, catalogItemId, CancellationToken.None);
+                cart = await CartClient.GetAsync(buyerId, CancellationToken.None);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "We couldn't remove that item. Please try again.";
+        }
+    }
+
+    private async Task<string?> GetBuyerIdAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        return StorefrontUser.GetBuyerId(authenticationState.User);
+    }
+}

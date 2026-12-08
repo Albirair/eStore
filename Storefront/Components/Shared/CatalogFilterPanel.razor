@@ -1,0 +1,58 @@
+<div class="filter-panel">
+    <h2>Filters</h2>
+    <label for="brand-filter">Brand</label>
+    <select id="brand-filter" class="form-select" value="@selectedBrand" @onchange="OnBrandChanged">
+        <option value="">All brands</option>
+        @foreach (string brand in Brands)
+        {
+            <option value="@brand">@brand</option>
+        }
+    </select>
+
+    <label for="type-filter">Type</label>
+    <select id="type-filter" class="form-select" value="@selectedType" @onchange="OnTypeChanged">
+        <option value="">All types</option>
+        @foreach (string type in Types)
+        {
+            <option value="@type">@type</option>
+        }
+    </select>
+
+    <button class="btn btn-link px-0" type="button" @onclick="ClearFilters">Clear filters</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Brands { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Types { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<CatalogFilterSelection> OnChanged { get; set; }
+
+    private string selectedBrand = string.Empty;
+    private string selectedType = string.Empty;
+
+    private async Task OnBrandChanged(ChangeEventArgs args)
+    {
+        selectedBrand = args.Value?.ToString() ?? string.Empty;
+        await NotifyChanged();
+    }
+
+    private async Task OnTypeChanged(ChangeEventArgs args)
+    {
+        selectedType = args.Value?.ToString() ?? string.Empty;
+        await NotifyChanged();
+    }
+
+    private async Task ClearFilters()
+    {
+        selectedBrand = string.Empty;
+        selectedType = string.Empty;
+        await NotifyChanged();
+    }
+
+    private Task NotifyChanged() =>
+        OnChanged.InvokeAsync(new CatalogFilterSelection(selectedBrand, selectedType));
+}

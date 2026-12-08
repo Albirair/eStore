@@ -1,0 +1,164 @@
+﻿@page "/checkout"
+@attribute [Authorize]
+@using System.ComponentModel.DataAnnotations
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ICartStoreClient CartClient
+@inject NavigationManager NavigationManager
+
+<PageTitle>Checkout | eStore</PageTitle>
+
+<h1>Shipping details</h1>
+@if (isLoading)
+{
+    <p role="status">Loading checkout…</p>
+}
+else if (errorMessage is not null)
+{
+    <p class="alert alert-danger" role="alert">@errorMessage</p>
+}
+else if (cart is null || cart.Items.Count == 0)
+{
+    <div class="empty-state">
+        <h2>Your cart is empty</h2>
+        <a class="btn btn-primary" href="/">Return to the shop</a>
+    </div>
+}
+else
+{
+    <div class="checkout-layout">
+        <EditForm Model="shippingAddress" OnValidSubmit="PlaceOrder">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <div class="mb-3">
+                <label class="form-label" for="shipping-address">Address</label>
+                <InputText id="shipping-address" class="form-control" @bind-Value="shippingAddress.Address" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="shipping-city">City</label>
+                <InputText id="shipping-city" class="form-control" @bind-Value="shippingAddress.City" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="shipping-state">State / Emirate</label>
+                <InputText id="shipping-state" class="form-control" @bind-Value="shippingAddress.State" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="shipping-zip">ZIP code</label>
+                <InputText id="shipping-zip" class="form-control" @bind-Value="shippingAddress.ZipCode" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="shipping-country">Country</label>
+                <InputText id="shipping-country" class="form-control" @bind-Value="shippingAddress.Country" />
+            </div>
+            <button class="btn btn-primary btn-lg" type="submit" disabled="@isSubmitting">
+                @(isSubmitting ? "Placing order…" : "Place order")
+            </button>
+        </EditForm>
+
+        <aside class="cart-summary">
+            <h2>Order summary</h2>
+            @foreach (CartItem item in cart.Items)
+            {
+                <div class="summary-row">
+                    <span>@item.Name × @item.Quantity</span>
+                    <span>$@item.LineTotal.ToString("0.00")</span>
+                </div>
+            }
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <span>$@cart.TotalPrice.ToString("0.00")</span>
+            </div>
+        </aside>
+    </div>
+}
+
+@code {
+    private CartSnapshot? cart;
+    private ShippingAddressForm shippingAddress = new();
+    private bool isLoading = true;
+    private bool isSubmitting;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            string? buyerId = await GetBuyerIdAsync();
+            if (buyerId is not null)
+            {
+                cart = await CartClient.GetAsync(buyerId, CancellationToken.None);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "We couldn't load checkout. Please try again.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task PlaceOrder()
+    {
+        if (cart is null || cart.Items.Count == 0)
+        {
+            errorMessage = "Add at least one item before placing an order.";
+            return;
+        }
+
+        isSubmitting = true;
+        errorMessage = null;
+        try
+        {
+            string? buyerId = await GetBuyerIdAsync();
+            if (buyerId is null)
+            {
+                errorMessage = "Sign in to place your order.";
+                return;
+            }
+
+            await CartClient.CheckoutAsync(
+                buyerId,
+                new CheckoutAddress(
+                    shippingAddress.Address,
+                    shippingAddress.City,
+                    shippingAddress.State,
+                    shippingAddress.ZipCode,
+                    shippingAddress.Country),
+                CancellationToken.None);
+            NavigationManager.NavigateTo("/orders");
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "We couldn't place your order. Please review your cart and try again.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private async Task<string?> GetBuyerIdAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        return StorefrontUser.GetBuyerId(authenticationState.User);
+    }
+
+    private sealed class ShippingAddressForm
+    {
+        [Required, StringLength(300)]
+        public string Address { get; set; } = "Boulevard Plaza Tower 1, Downtown Dubai";
+
+        [Required, StringLength(100)]
+        public string City { get; set; } = "Dubai";
+
+        [Required, StringLength(100)]
+        public string State { get; set; } = "Dubai";
+
+        [Required, StringLength(20)]
+        public string ZipCode { get; set; } = "00000";
+
+        [Required, StringLength(100)]
+        public string Country { get; set; } = "United Arab Emirates";
+    }
+}

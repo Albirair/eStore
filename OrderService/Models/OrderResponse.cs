@@ -6,7 +6,8 @@ public sealed record OrderResponse(
     string BuyerId,
     OrderStatus Status,
     DateTimeOffset CreatedAt,
-    IReadOnlyList<OrderItemResponse> Items);
+    IReadOnlyList<OrderItemResponse> Items,
+    OrderAddressResponse Address);
 
 /// <summary>Represents a catalog item snapshot in an order.</summary>
 public sealed record OrderItemResponse(
@@ -15,3 +16,11 @@ public sealed record OrderItemResponse(
     decimal UnitPrice,
     int Quantity,
     decimal LineTotal);
+
+/// <summary>Represents the shipping address for an order.</summary>
+public sealed record OrderAddressResponse(
+    string Address,
+    string City,
+    string State,
+    string ZipCode,
+    string Country);

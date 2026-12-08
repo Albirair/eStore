@@ -3,6 +3,7 @@ using eStore.CatalogService.Data.Seeding;
 using eStore.CatalogService.Models;
 using eStore.CatalogService.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.Services.AddOpenApi();
@@ -15,6 +16,11 @@ builder.Services.AddScoped<ICatalogService, CatalogQueryService>();
 WebApplication app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(Path.Combine(app.Environment.ContentRootPath, "Pics")),
+    RequestPath = "/api/catalog/images"
+});
 app.MapGet("/api/catalog", async (
     ICatalogService catalogService,
     CancellationToken cancellationToken) =>

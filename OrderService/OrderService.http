@@ -20,7 +20,14 @@ Content-Type: application/json
 {
   "items": [
     { "catalogItemId": 1, "quantity": 2 }
-  ]
+  ],
+  "address": {
+    "address": "Sheikh Zayed Road",
+    "city": "Dubai",
+    "state": "Dubai",
+    "zipCode": "00000",
+    "country": "United Arab Emirates"
+  }
 }
 
 ### Cancel an order

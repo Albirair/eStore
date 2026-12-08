@@ -1,0 +1,77 @@
+﻿@page "/orders"
+@attribute [Authorize]
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IOrderStoreClient OrderClient
+
+<PageTitle>Your orders | eStore</PageTitle>
+
+<h1>Your orders</h1>
+@if (isLoading)
+{
+    <p role="status">Loading your orders…</p>
+}
+else if (errorMessage is not null)
+{
+    <p class="alert alert-danger" role="alert">@errorMessage</p>
+}
+else if (orders.Length == 0)
+{
+    <div class="empty-state">
+        <h2>No orders yet</h2>
+        <p>Your placed orders will appear here.</p>
+        <a class="btn btn-primary" href="/">Start shopping</a>
+    </div>
+}
+else
+{
+    <div class="orders-list">
+        @foreach (StorefrontOrder order in orders)
+        {
+            <article class="order-card">
+                <div class="order-card-heading">
+                    <div>
+                        <h2>Order #@order.Id</h2>
+                        <time datetime="@order.CreatedAt.ToString("O")">
+                            @order.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")
+                        </time>
+                    </div>
+                    <span class="order-status">@order.Status</span>
+                </div>
+                <div class="order-card-footer">
+                    <span>@order.Items.Sum(item => item.Quantity) item(s)</span>
+                    <strong>$@order.Total.ToString("0.00")</strong>
+                </div>
+            </article>
+        }
+    </div>
+}
+
+@code {
+    private StorefrontOrder[] orders = [];
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            string? buyerId = StorefrontUser.GetBuyerId(authenticationState.User);
+            if (string.IsNullOrWhiteSpace(buyerId))
+            {
+                errorMessage = "Sign in to view your orders.";
+                return;
+            }
+
+            orders = await OrderClient.GetOrdersAsync(buyerId, CancellationToken.None);
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "We couldn't load your orders. Please try again.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

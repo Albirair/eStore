@@ -1,6 +1,44 @@
 @CartCheckoutService_HostAddress = http://localhost:5121
+@buyerId = replace-with-authenticated-user-id
 
-GET {{CartCheckoutService_HostAddress}}/weatherforecast/
-Accept: application/json
+### Get the authenticated buyer's cart
+GET {{CartCheckoutService_HostAddress}}/api/cart
+X-Authenticated-User: {{buyerId}}
 
-###
+### Add a catalog item to the cart
+POST {{CartCheckoutService_HostAddress}}/api/cart/items
+X-Authenticated-User: {{buyerId}}
+Content-Type: application/json
+
+{
+  "catalogItemId": 1,
+  "quantity": 1
+}
+
+### Update cart item quantity
+PUT {{CartCheckoutService_HostAddress}}/api/cart/items/1
+X-Authenticated-User: {{buyerId}}
+Content-Type: application/json
+
+{
+  "quantity": 2
+}
+
+### Remove a cart item
+DELETE {{CartCheckoutService_HostAddress}}/api/cart/items/1
+X-Authenticated-User: {{buyerId}}
+
+### Place an order from the cart
+POST {{CartCheckoutService_HostAddress}}/api/checkout
+X-Authenticated-User: {{buyerId}}
+Content-Type: application/json
+
+{
+  "address": {
+    "address": "Sheikh Zayed Road",
+    "city": "Dubai",
+    "state": "Dubai",
+    "zipCode": "00000",
+    "country": "United Arab Emirates"
+  }
+}

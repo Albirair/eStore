@@ -65,12 +65,13 @@ internal static class OrderEndpoints
                 || request.Items.Any(item =>
                     item is null || item.CatalogItemId <= 0 || item.Quantity <= 0)
                 || request.Items.Select(item => item.CatalogItemId).Distinct().Count()
-                    != request.Items.Count)
+                    != request.Items.Count
+                || !HasValidAddress(request.Address))
             {
                 return TypedResults.BadRequest(new ProblemDetails
                 {
-                    Title = "Invalid order items",
-                    Detail = "Provide one or more distinct catalog item IDs with positive quantities."
+                    Title = "Invalid order",
+                    Detail = "Provide valid, distinct catalog items and a complete shipping address."
                 });
             }
 
@@ -140,4 +141,17 @@ internal static class OrderEndpoints
 
     private static string GetBuyerId(HttpContext httpContext) =>
         httpContext.Request.Headers[AuthenticatedUserHeader].First()!;
+
+    private static bool HasValidAddress(CreateOrderAddressRequest? address) =>
+        address is not null
+        && !string.IsNullOrWhiteSpace(address.Address)
+        && address.Address.Length <= 300
+        && !string.IsNullOrWhiteSpace(address.City)
+        && address.City.Length <= 100
+        && !string.IsNullOrWhiteSpace(address.State)
+        && address.State.Length <= 100
+        && !string.IsNullOrWhiteSpace(address.ZipCode)
+        && address.ZipCode.Length <= 20
+        && !string.IsNullOrWhiteSpace(address.Country)
+        && address.Country.Length <= 100;
 }
