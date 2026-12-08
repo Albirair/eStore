@@ -1,4 +1,5 @@
 using eStore.Contracts;
+using eStore.ServiceDefaults;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();

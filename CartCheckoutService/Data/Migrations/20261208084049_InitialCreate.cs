@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace CartCheckoutService.Data.Migrations
+namespace eStore.CartCheckoutService.Data.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Storefront.Email;
+namespace eStore.Storefront.Email;
 
 /// <summary>SMTP settings for identity messages.</summary>
 public sealed class EmailOptions

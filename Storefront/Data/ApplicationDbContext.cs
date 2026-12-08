@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace Storefront.Data;
+namespace eStore.Storefront.Data;
 
 /// <summary>Stores gateway identity accounts.</summary>
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)

@@ -2,9 +2,9 @@ using System.Net;
 using System.Net.Mail;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
-using Storefront.Data;
+using eStore.Storefront.Data;
 
-namespace Storefront.Email;
+namespace eStore.Storefront.Email;
 
 /// <summary>Sends ASP.NET Core Identity messages through the configured SMTP relay.</summary>
 public sealed class SmtpIdentityEmailSender(IOptions<EmailOptions> options) : IEmailSender<ApplicationUser>

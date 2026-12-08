@@ -9,7 +9,7 @@ using eStore.OrderService.Data;
 
 #nullable disable
 
-namespace OrderService.Data.Migrations
+namespace eStore.OrderService.Data.Migrations
 {
     [DbContext(typeof(OrderDbContext))]
     [Migration("20261208084122_AddShippingAddress")]

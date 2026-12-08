@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Storefront;
+namespace eStore.Storefront;
 
 /// <summary>Filesystem location for the shared ASP.NET Core data-protection key ring.</summary>
 public sealed class DataProtectionKeyRingOptions

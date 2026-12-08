@@ -8,7 +8,7 @@ using eStore.OrderService.Data;
 
 #nullable disable
 
-namespace OrderService.Data.Migrations
+namespace eStore.OrderService.Data.Migrations
 {
     [DbContext(typeof(OrderDbContext))]
     partial class OrderDbContextModelSnapshot : ModelSnapshot

@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Identity;
-using Storefront.Data;
+using eStore.Storefront.Data;
 
-namespace Storefront.Components.Account;
+namespace eStore.Storefront.Components.Account;
 
 internal sealed class IdentityRedirectManager(NavigationManager navigationManager)
 {

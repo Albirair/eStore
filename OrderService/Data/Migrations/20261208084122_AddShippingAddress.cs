@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace OrderService.Data.Migrations
+namespace eStore.OrderService.Data.Migrations
 {
     /// <inheritdoc />
     public partial class AddShippingAddress : Migration

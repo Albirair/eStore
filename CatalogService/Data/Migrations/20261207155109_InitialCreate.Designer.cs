@@ -8,7 +8,7 @@ using eStore.CatalogService.Data;
 
 #nullable disable
 
-namespace CatalogService.Data.Migrations
+namespace eStore.CatalogService.Data.Migrations
 {
     [DbContext(typeof(CatalogDbContext))]
     [Migration("20261207155109_InitialCreate")]

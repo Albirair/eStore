@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace CatalogService.Data.Migrations
+namespace eStore.CatalogService.Data.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

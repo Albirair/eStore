@@ -1,4 +1,4 @@
-namespace Storefront.Components.Account;
+namespace eStore.Storefront.Components.Account;
 
 /// <summary>Passkey operation requested by an account form.</summary>
 public enum PasskeyOperation

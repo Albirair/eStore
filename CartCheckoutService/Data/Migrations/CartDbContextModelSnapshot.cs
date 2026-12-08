@@ -7,7 +7,7 @@ using eStore.CartCheckoutService.Data;
 
 #nullable disable
 
-namespace CartCheckoutService.Data.Migrations
+namespace eStore.CartCheckoutService.Data.Migrations
 {
     [DbContext(typeof(CartDbContext))]
     partial class CartDbContextModelSnapshot : ModelSnapshot

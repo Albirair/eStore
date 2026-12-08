@@ -7,7 +7,7 @@ using eStore.CatalogService.Data;
 
 #nullable disable
 
-namespace CatalogService.Data.Migrations
+namespace eStore.CatalogService.Data.Migrations
 {
     [DbContext(typeof(CatalogDbContext))]
     partial class CatalogDbContextModelSnapshot : ModelSnapshot

@@ -1,7 +1,7 @@
 using System.Net.Http.Json;
 using System.Security.Claims;
 
-namespace Storefront.Services;
+namespace eStore.Storefront.Services;
 
 internal sealed record CatalogItem(
     int Id,

@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using eStore.CartCheckoutService.Data;
 using eStore.CartCheckoutService.Endpoints;
 using eStore.CartCheckoutService.Services;
+using eStore.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);

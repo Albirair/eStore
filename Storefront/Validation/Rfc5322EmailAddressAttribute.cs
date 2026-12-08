@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Net.Mail;
 
-namespace Storefront.Validation;
+namespace eStore.Storefront.Validation;
 
 /// <summary>Validates an addr-spec address with the .NET RFC 5322 mail-address parser.</summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter)]

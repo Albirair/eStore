@@ -2,6 +2,7 @@ using eStore.CatalogService.Data;
 using eStore.CatalogService.Data.Seeding;
 using eStore.CatalogService.Models;
 using eStore.CatalogService.Services;
+using eStore.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);

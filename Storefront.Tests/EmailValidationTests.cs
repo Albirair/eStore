@@ -1,7 +1,5 @@
-using Storefront.Validation;
-
-namespace Storefront.Tests;
-
+using eStore.Storefront.Validation;
+namespace eStore.Storefront.Tests;
 /// <summary>Checks email address validation at the account boundary.</summary>
 public sealed class EmailValidationTests
 {

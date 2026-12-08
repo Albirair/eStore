@@ -8,7 +8,7 @@ using eStore.CartCheckoutService.Data;
 
 #nullable disable
 
-namespace CartCheckoutService.Data.Migrations
+namespace eStore.CartCheckoutService.Data.Migrations
 {
     [DbContext(typeof(CartDbContext))]
     [Migration("20261208084049_InitialCreate")]

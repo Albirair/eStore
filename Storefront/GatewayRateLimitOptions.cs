@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Storefront;
+namespace eStore.Storefront;
 
 /// <summary>Configurable per-instance request limits for the gateway.</summary>
 public sealed class GatewayRateLimitOptions

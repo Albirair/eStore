@@ -1,4 +1,4 @@
-namespace Storefront.Components.Account;
+namespace eStore.Storefront.Components.Account;
 
 /// <summary>Input generated for passkey authentication actions.</summary>
 public class PasskeyInputModel

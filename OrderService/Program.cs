@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using eStore.OrderService.Data;
 using eStore.OrderService.Endpoints;
 using eStore.OrderService.Services;
+using eStore.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);

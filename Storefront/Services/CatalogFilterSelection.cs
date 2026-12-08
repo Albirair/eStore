@@ -1,4 +1,4 @@
-namespace Storefront.Services;
+namespace eStore.Storefront.Services;
 
 /// <summary>Selected brand and type filters for the catalog page.</summary>
 /// <param name="Brand">The selected brand, or an empty string for all brands.</param>

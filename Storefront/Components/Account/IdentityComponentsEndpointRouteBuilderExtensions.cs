@@ -7,9 +7,9 @@ using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
-using Storefront.Components.Account.Pages;
-using Storefront.Components.Account.Pages.Manage;
-using Storefront.Data;
+using eStore.Storefront.Components.Account.Pages;
+using eStore.Storefront.Components.Account.Pages.Manage;
+using eStore.Storefront.Data;
 
 namespace Microsoft.AspNetCore.Routing;
 

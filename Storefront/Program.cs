@@ -5,13 +5,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using System.Security.Claims;
-using Storefront;
-using Storefront.Components;
-using Storefront.Components.Account;
-using Storefront.Data;
-using Storefront.Email;
-using Storefront.Services;
+using eStore.Storefront;
+using eStore.Storefront.Components;
+using eStore.Storefront.Components.Account;
+using eStore.Storefront.Data;
+using eStore.Storefront.Email;
+using eStore.Storefront.Services;
 using Yarp.ReverseProxy.Transforms;
+using eStore.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
