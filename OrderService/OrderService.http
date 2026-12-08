@@ -1,6 +1,29 @@
 @OrderService_HostAddress = http://localhost:5288
+@buyerId = replace-with-authenticated-user-id
+@orderId = replace-with-order-id
 
-GET {{OrderService_HostAddress}}/weatherforecast/
+### List all orders (requires the authenticated-user header from the storefront gateway)
+GET {{OrderService_HostAddress}}/api/orders
+X-Authenticated-User: {{buyerId}}
 Accept: application/json
 
-###
+### Get one order
+GET {{OrderService_HostAddress}}/api/orders/{{orderId}}
+X-Authenticated-User: {{buyerId}}
+Accept: application/json
+
+### Create an order from catalog item IDs
+POST {{OrderService_HostAddress}}/api/orders
+X-Authenticated-User: {{buyerId}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "catalogItemId": 1, "quantity": 2 }
+  ]
+}
+
+### Cancel an order
+POST {{OrderService_HostAddress}}/api/orders/{{orderId}}/cancel
+X-Authenticated-User: {{buyerId}}
+Accept: application/json

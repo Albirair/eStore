@@ -4,11 +4,13 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using System.Security.Claims;
 using Storefront;
 using Storefront.Components;
 using Storefront.Components.Account;
 using Storefront.Data;
 using Storefront.Email;
+using Yarp.ReverseProxy.Transforms;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -89,7 +91,28 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("authenticated", policy => policy.RequireAuthenticatedUser()));
 builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
-    .AddServiceDiscoveryDestinationResolver();
+    .AddServiceDiscoveryDestinationResolver()
+    .AddTransforms(transformBuilder =>
+    {
+        if (transformBuilder.Route.RouteId != "order-api")
+        {
+            return;
+        }
+
+        transformBuilder.AddRequestTransform(transformContext =>
+        {
+            const string userIdHeader = "X-Authenticated-User";
+            transformContext.ProxyRequest.Headers.Remove(userIdHeader);
+            string? userId = transformContext.HttpContext.User
+                .FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!string.IsNullOrWhiteSpace(userId))
+            {
+                transformContext.ProxyRequest.Headers.TryAddWithoutValidation(userIdHeader, userId);
+            }
+
+            return ValueTask.CompletedTask;
+        });
+    });
 
 var app = builder.Build();
 
